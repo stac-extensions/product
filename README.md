@@ -20,6 +20,7 @@ specific dictionaries for the product type or the timeliness of the product.
 - Examples:
   - [Item example](examples/item.json): Shows the basic usage of the extension in a STAC Item
   - [Collection example](examples/collection.json): Shows the basic usage of the extension in a STAC Collection
+  - [Preliminary Item example](examples/item-preliminary.json): Shows a preliminary product that is superseded by a consolidated version
 - [JSON Schema](json-schema/schema.json)
 - [Changelog](./CHANGELOG.md)
 
@@ -33,14 +34,16 @@ The fields in the table below can be used in these parts of STAC documents:
 - [x] Assets (for both Collections and Items, incl. Item Asset Definitions in Collections)
 - [ ] Links
 
-| Field Name                  | Type   | Description                                                  |
-| --------------------------- | ------ | ------------------------------------------------------------ |
-| product:type                | string | The product type.                                            |
-| product:timeliness          | string | The average expected timeliness of the product as an [ISO 8601 Duration](https://en.wikipedia.org/wiki/ISO_8601#Durations). |
-| product:timeliness_category | string | A proprietary category identifier for the timeliness of the product. |
-| product:acquisition_type    | string | The acquisition type of the product.                         |
-| product:status              | string | The lifecycle/status of the product.                         |
-| product:quality_status      | string | The quality status of the product: `nominal` or `degraded`.  |
+| Field Name                   | Type    | Description                                                  |
+| ---------------------------- | ------- | ------------------------------------------------------------ |
+| product:type                 | string  | The product type.                                            |
+| product:timeliness           | string  | The average expected timeliness of the product as an [ISO 8601 Duration](https://en.wikipedia.org/wiki/ISO_8601#Durations). |
+| product:timeliness_category  | string  | A proprietary category identifier for the timeliness of the product. |
+| product:consolidation_period | string  | The average expected time after which the consolidated version of the product is available, as an [ISO 8601 Duration](https://en.wikipedia.org/wiki/ISO_8601#Durations). |
+| product:consolidated         | boolean | `true` if the product is the consolidated version, `false` if it is preliminary. |
+| product:acquisition_type     | string  | The acquisition type of the product.                         |
+| product:status               | string  | The lifecycle/status of the product.                         |
+| product:quality_status       | string  | The quality status of the product: `nominal` or `degraded`.  |
 
 > \[!IMPORTANT]  
 > `product:timeliness` is REQUIRED if `product:timeliness_category` is provided.
@@ -70,6 +73,51 @@ The Copernicus programme releases products on three levels of timeliness:
 > > But keep in mind that `PT36H` is not the same as  `P1DT12H` when switching from or to Daylight saving time.
 >
 > Source: <https://en.wikipedia.org/wiki/ISO_8601#Durations>
+
+#### Consolidation
+
+Many providers first publish preliminary products and replace them later with a consolidated version.
+The consolidated version is the complete, quality-controlled, canonical product meant for long-term archiving and further processing.
+Until it is available, products are preliminary and may be superseded.
+Afterwards, the consolidated product is the reference version.
+It only changes through a new processing baseline or a reprocessing campaign,
+which produces a new version (see `processing:version` in the [Processing Extension](https://github.com/stac-extensions/processing))
+instead of extending the consolidation.
+
+Consolidated doesn't imply good quality.
+For example, Landsat Collection 2 Tier 2 products are final, but don't meet the Tier 1 quality criteria.
+Use [`product:quality_status`](#productquality_status) to describe the quality.
+
+##### product:consolidation_period
+
+The duration is measured like `product:timeliness`, i.e. from the data acquisition,
+or from the end of the time period that the product covers (e.g. a dekad for composites).
+It is the timeliness of the consolidated version.
+Omit the field if the provider doesn't publish preliminary products.
+
+| Provider       | Preliminary         | Consolidated | `product:consolidation_period` |
+| -------------- | ------------------- | ------------ | ------------------------------ |
+| CLMS           | RT0 to RT5          | RT6          | e.g. `P2M` (6 dekads)          |
+| ECMWF ERA5     | ERA5T               | ERA5         | e.g. `P3M` (2 to 3 months)     |
+| NASA GPM IMERG | Early Run, Late Run | Final Run    | e.g. `P3M15D` (3.5 months)     |
+
+##### product:consolidated
+
+Tells whether the product is preliminary (`false`) or consolidated (`true`),
+so that users can filter for consolidated products across providers.
+Provider-specific stages (e.g. `RT0` to `RT6`) go into `product:timeliness_category`.
+Omit the field if the provider doesn't distinguish preliminary and consolidated products.
+
+##### Publishing preliminary and consolidated products
+
+It is recommended to publish each stage as a separate Item instead of updating the Item in place,
+so that results derived from preliminary products stay traceable and stages can be filtered.
+The stages can be linked with the relation types `successor-version`, `predecessor-version` and `latest-version`
+from the [Version Extension](https://github.com/stac-extensions/version).
+Once the consolidated version is available, preliminary Items can be marked with `deprecated: true`.
+Updating Items in place (with the `updated` field) is allowed, but the preliminary version is lost.
+
+See the [consolidation example](examples/item-preliminary.json) for a preliminary Item.
 
 #### product:type
 

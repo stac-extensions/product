@@ -106,6 +106,34 @@
                 }
               ]
             },
+            "product:consolidation_period": {
+              "oneOf": [
+                {
+                  "$ref": "#/definitions/json_schema"
+                },
+                {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "#/definitions/product:consolidation_period"
+                  }
+                }
+              ]
+            },
+            "product:consolidated": {
+              "oneOf": [
+                {
+                  "$ref": "#/definitions/json_schema"
+                },
+                {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "#/definitions/product:consolidated"
+                  }
+                }
+              ]
+            },
             "product:acquisition_type": {
               "oneOf": [
                 {
@@ -176,6 +204,12 @@
         "product:timeliness_category": {
           "$ref": "#/definitions/product:timeliness_category"
         },
+        "product:consolidation_period": {
+          "$ref": "#/definitions/product:consolidation_period"
+        },
+        "product:consolidated": {
+          "$ref": "#/definitions/product:consolidated"
+        },
         "product:acquisition_type": {
           "$ref": "#/definitions/product:acquisition_type"
         },
@@ -202,6 +236,13 @@
     "product:timeliness_category": {
       "type": "string",
       "minLength": 1
+    },
+    "product:consolidation_period": {
+      "type": "string",
+      "format": "duration"
+    },
+    "product:consolidated": {
+      "type": "boolean"
     },
     "product:acquisition_type": {
       "type": "string",

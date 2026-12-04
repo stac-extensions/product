@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Guidance on the difference between `product:status` and `access:availability` from the Access extension
+- `product:consolidation_period` and `product:consolidated` for preliminary and consolidated products ([#10](https://github.com/stac-extensions/product/issues/10))
 
 ### Changed
 
